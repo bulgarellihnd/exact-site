@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { Car, ChevronDown, Search, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { Car, ChevronDown, ChevronLeft, ChevronRight, Search, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Header from "@/components/Header";
 import { supabase } from "@/lib/supabase";
 import { propertyCardTitle, propertyNeighborhood, propertyTypeLabel } from "@/lib/propertyDisplay";
@@ -127,11 +127,11 @@ export default function Imoveis() {
       <div className="mt-3 flex items-center gap-3 border-t border-white/10 pt-3"><div className="relative max-w-[260px] flex-1"><Search size={14} className="absolute left-1 top-1/2 -translate-y-1/2 text-white/45"/><input value={reference} onChange={e => setReference(e.target.value.toUpperCase())} placeholder="Buscar referência" className="w-full bg-transparent py-2 pl-7 text-[11px] uppercase tracking-[.12em] text-white outline-none placeholder:normal-case placeholder:tracking-normal placeholder:text-white/40"/></div><p className="ml-auto text-[10px] uppercase tracking-[.15em] text-white/45">{loading ? "Carregando" : `${visible.length} imóveis`}</p>{filtered && <button onClick={clear} className="flex items-center gap-1 text-[10px] uppercase tracking-[.14em] text-white/55 hover:text-white"><X size={12}/> Limpar</button>}</div>
     </div></section>
 
-    <main className="container mx-auto px-6 py-16 md:py-24">{error ? <State text="Não foi possível carregar os imóveis agora." action="Tentar novamente" onClick={() => location.reload()}/> : loading ? <div className="grid gap-12 md:grid-cols-2">{Array.from({length:6}).map((_,i)=><div key={i} className="animate-pulse"><div className="aspect-[16/10] bg-white/[.06]"/><div className="mt-5 h-3 w-2/3 bg-white/[.06]"/></div>)}</div> : !visible.length ? <State text="Nenhum imóvel corresponde a esta busca." action="Limpar filtros" onClick={clear}/> : <motion.div layout className="grid gap-x-10 gap-y-20 md:grid-cols-2">{visible.map(p => <motion.a layout key={p.id} href={propertyUrl(p)} onClick={remember} className="group block" initial={{opacity:0,y:10}} animate={{opacity:1,y:0}}>
-      <div className="relative aspect-[16/10] overflow-hidden rounded-sm bg-white/[.04]">{p.cover_image ? <img src={p.cover_image} alt={p.title ?? "Imóvel EXACT"} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-[1100ms] ease-out group-hover:scale-[1.025]"/> : <div className="flex h-full items-center justify-center text-sm text-white/35">Imagem em atualização</div>}<div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-70 transition-opacity duration-500 group-hover:opacity-90"/><span className="absolute bottom-4 left-4 text-[11px] uppercase tracking-[.18em] text-white/85">{p.property_code}</span>{p.status && <span className="absolute right-4 top-4 rounded-full border border-white/15 bg-black/35 px-3 py-1.5 text-[10px] uppercase tracking-[.14em] text-white/85 backdrop-blur-md">{p.status}</span>}</div>
-      <div className="mt-6 flex items-start justify-between gap-6"><div><p className="mb-2 text-[11px] uppercase tracking-[.17em] text-white/48">{p.operation === "locacao" ? "Locação" : "Aquisição"}</p><h2 className="text-xl font-light leading-snug text-white md:text-[22px]">{propertyCardTitle(p)}</h2></div><p className="shrink-0 pt-6 text-base font-light text-white">{price(p)}</p></div><p className="mt-3 text-sm leading-6 text-white/55">{propertyNeighborhood(p.location) || p.location}</p>
+    <main className="container mx-auto px-6 py-16 md:py-24">{error ? <State text="Não foi possível carregar os imóveis agora." action="Tentar novamente" onClick={() => location.reload()}/> : loading ? <div className="grid gap-12 md:grid-cols-2">{Array.from({length:6}).map((_,i)=><div key={i} className="animate-pulse"><div className="aspect-[16/10] bg-white/[.06]"/><div className="mt-5 h-3 w-2/3 bg-white/[.06]"/></div>)}</div> : !visible.length ? <State text="Nenhum imóvel corresponde a esta busca." action="Limpar filtros" onClick={clear}/> : <motion.div layout className="grid gap-x-10 gap-y-20 md:grid-cols-2">{visible.map(p => <motion.div layout key={p.id} className="group block" initial={{opacity:0,y:10}} animate={{opacity:1,y:0}}>
+      <CardGallery property={p} onOpen={remember} />
+      <div className="mt-6 flex items-start justify-between gap-6"><div><p className="mb-2 text-[11px] uppercase tracking-[.17em] text-white/48">{p.operation === "locacao" ? "Locação" : "Aquisição"}</p><h2 className="text-xl font-light leading-snug text-white md:text-[22px]"><a href={propertyUrl(p)} onClick={remember}>{propertyCardTitle(p)}</a></h2></div><p className="shrink-0 pt-6 text-base font-light text-white">{price(p)}</p></div><p className="mt-3 text-sm leading-6 text-white/55">{propertyNeighborhood(p.location) || p.location}</p>
       <div className="mt-6 grid grid-cols-4 border-t border-white/12 pt-4 text-[10px] uppercase tracking-[.1em] text-white/45"><Fact label="Quartos" value={p.bedrooms}/><Fact label="Vagas" value={p.parking_spots} icon/><Fact label="Área" value={p.area ? `${p.area} m²` : null}/><Fact label="Referência" value={p.property_code} right/></div>
-    </motion.a>)}</motion.div>}</main>
+    </motion.div>)}</motion.div>}</main>
     <footer className="border-t border-white/10 px-6 py-16"><div className="container mx-auto flex flex-col justify-between gap-8 text-xs text-white/55 md:flex-row"><div><p className="mb-3 tracking-[.18em] text-white">EXACT</p><p>Imóveis selecionados com precisão.</p></div><div className="flex gap-8"><a href={whatsappLink} target="_blank" rel="noreferrer">(41) 99972-3780</a><a href="mailto:contato@exactbr.com">contato@exactbr.com</a></div></div></footer>
   </div>;
 }
@@ -140,3 +140,74 @@ function Fact({label,value,icon,right}:{label:string;value:string|number|null;ic
 function State({text,action,onClick}:{text:string;action:string;onClick:()=>void}) { return <div className="py-24 text-center"><p className="text-sm text-white/70">{text}</p><button onClick={onClick} className="mt-5 text-[10px] uppercase tracking-[.18em] text-white/50 hover:text-white">{action}</button></div>; }
 
 
+
+function CardGallery({ property, onOpen }: { property: Property; onOpen: () => void }) {
+  const root = useRef<HTMLDivElement>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const suppressClick = useRef(false);
+  const [gallery, setGallery] = useState<string[]>(property.cover_image ? [property.cover_image] : []);
+  const [index, setIndex] = useState(0);
+  useEffect(() => {
+    let cancelled = false;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      void (async () => {
+        const { data, error } = await supabase.from("property_images")
+          .select("image_url").eq("property_id", property.id)
+          .order("sort_order", { ascending: true }).order("id", { ascending: true }).limit(6);
+        if (cancelled || error) return;
+        const images = [...new Set([
+          ...(property.cover_image ? [property.cover_image] : []),
+          ...(data ?? []).map((image: { image_url: string | null }) => image.image_url)
+            .filter((url): url is string => Boolean(url)),
+        ])].slice(0, 6);
+        setGallery(images);
+      })();
+    }, { rootMargin: "250px" });
+    if (root.current) observer.observe(root.current);
+    return () => { cancelled = true; observer.disconnect(); };
+  }, [property.id, property.cover_image]);
+  const move = (direction: number) => setIndex(current => (current + direction + gallery.length) % gallery.length);
+  useEffect(() => {
+    if (gallery.length < 2) return;
+    const image = new Image();
+    image.src = gallery[(index + 1) % gallery.length];
+  }, [gallery, index]);
+  return <div ref={root} className="relative aspect-[16/10] overflow-hidden rounded-sm bg-white/[.04]"
+    onTouchStart={event => {
+      suppressClick.current = false;
+      touchStart.current = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+    }}
+    onTouchCancel={() => { touchStart.current = null; }}
+    onTouchEnd={event => {
+      const start = touchStart.current;
+      touchStart.current = null;
+      if (!start || gallery.length < 2) return;
+      const dx = event.changedTouches[0].clientX - start.x;
+      const dy = event.changedTouches[0].clientY - start.y;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+        suppressClick.current = true;
+        move(dx < 0 ? 1 : -1);
+      }
+    }}
+    onClickCapture={event => {
+      if (suppressClick.current) {
+        event.preventDefault();
+        event.stopPropagation();
+        suppressClick.current = false;
+      }
+    }}>
+    <a href={propertyUrl(property)} onClick={onOpen} className="absolute inset-0 block" aria-label={`Ver imóvel ${property.property_code ?? ""}`}>
+      {gallery[index] ? <img src={gallery[index]} alt={`${property.title ?? "Imóvel EXACT"} — foto ${index + 1}`} loading="lazy" decoding="async" draggable={false} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.025]" /> : <div className="flex h-full items-center justify-center text-sm text-white/35">Imagem em atualização</div>}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+    </a>
+    <span className="pointer-events-none absolute bottom-4 left-4 text-[11px] uppercase tracking-[.18em] text-white/85">{property.property_code}</span>
+    {property.status && <span className="pointer-events-none absolute right-4 top-4 rounded-full border border-white/15 bg-black/35 px-3 py-1.5 text-[10px] uppercase tracking-[.14em] text-white/85 backdrop-blur-md">{property.status}</span>}
+    {gallery.length > 1 && <>
+      <button type="button" aria-label="Foto anterior" onClick={() => move(-1)} className="absolute left-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/20 text-white/85 backdrop-blur-sm transition-colors hover:bg-black/45 focus-visible:outline focus-visible:outline-white"><ChevronLeft size={24} strokeWidth={1.4} /></button>
+      <button type="button" aria-label="Próxima foto" onClick={() => move(1)} className="absolute right-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/20 text-white/85 backdrop-blur-sm transition-colors hover:bg-black/45 focus-visible:outline focus-visible:outline-white"><ChevronRight size={24} strokeWidth={1.4} /></button>
+      <span aria-live="polite" className="pointer-events-none absolute bottom-4 right-4 rounded-full bg-black/30 px-2.5 py-1 text-[10px] tracking-widest text-white/85">{index + 1} / {gallery.length}</span>
+    </>}
+  </div>;
+}
