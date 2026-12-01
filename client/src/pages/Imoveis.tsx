@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { Car, ChevronDown, ChevronLeft, ChevronRight, Search, X } from "lucide-react";
+import { Car, ChevronDown, Search, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Header from "@/components/Header";
 import { supabase } from "@/lib/supabase";
@@ -205,8 +205,26 @@ function CardGallery({ property, onOpen }: { property: Property; onOpen: () => v
     <span className="pointer-events-none absolute bottom-4 left-4 text-[11px] uppercase tracking-[.18em] text-white/85">{property.property_code}</span>
     {property.status && <span className="pointer-events-none absolute right-4 top-4 rounded-full border border-white/15 bg-black/35 px-3 py-1.5 text-[10px] uppercase tracking-[.14em] text-white/85 backdrop-blur-md">{property.status}</span>}
     {gallery.length > 1 && <>
-      <button type="button" aria-label="Foto anterior" onClick={() => move(-1)} className="absolute left-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/20 text-white/85 backdrop-blur-sm transition-colors hover:bg-black/45 focus-visible:outline focus-visible:outline-white"><ChevronLeft size={24} strokeWidth={1.4} /></button>
-      <button type="button" aria-label="Próxima foto" onClick={() => move(1)} className="absolute right-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/20 text-white/85 backdrop-blur-sm transition-colors hover:bg-black/45 focus-visible:outline focus-visible:outline-white"><ChevronRight size={24} strokeWidth={1.4} /></button>
+      <button
+        type="button"
+        aria-label="Foto anterior"
+        onClick={() => move(-1)}
+        className="group/photo-arrow absolute left-0 top-1/2 flex h-24 w-14 -translate-y-1/2 items-center justify-center text-white/70 transition-colors duration-300 hover:text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-inset focus-visible:outline-white/70 md:text-white/45 md:group-hover:text-white/75"
+      >
+        <svg width="26" height="40" viewBox="0 0 32 48" fill="none" aria-hidden="true" className="drop-shadow-[0_1px_3px_rgba(0,0,0,0.65)] transition-transform duration-500 ease-out motion-safe:group-hover/photo-arrow:-translate-x-1 motion-safe:group-focus-visible/photo-arrow:-translate-x-1">
+          <path d="M21 4L10 24L21 44" stroke="currentColor" strokeWidth="1.15" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        aria-label="Próxima foto"
+        onClick={() => move(1)}
+        className="group/photo-arrow absolute right-0 top-1/2 flex h-24 w-14 -translate-y-1/2 items-center justify-center text-white/70 transition-colors duration-300 hover:text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-inset focus-visible:outline-white/70 md:text-white/45 md:group-hover:text-white/75"
+      >
+        <svg width="26" height="40" viewBox="0 0 32 48" fill="none" aria-hidden="true" className="drop-shadow-[0_1px_3px_rgba(0,0,0,0.65)] transition-transform duration-500 ease-out motion-safe:group-hover/photo-arrow:translate-x-1 motion-safe:group-focus-visible/photo-arrow:translate-x-1">
+          <path d="M11 4L22 24L11 44" stroke="currentColor" strokeWidth="1.15" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
       <span aria-live="polite" className="pointer-events-none absolute bottom-4 right-4 rounded-full bg-black/30 px-2.5 py-1 text-[10px] tracking-widest text-white/85">{index + 1} / {gallery.length}</span>
     </>}
   </div>;

@@ -443,7 +443,7 @@ export default function Home() {
                           initial={{ opacity: 0, y: -5 }}
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -5 }}
-                          className="absolute right-0 top-[calc(100%+10px)] w-[min(340px,calc(100vw-40px))] overflow-hidden rounded-lg border border-white/15 bg-[#0a0a0a]/95 shadow-2xl backdrop-blur-xl"
+                          className="absolute right-0 top-[calc(100%+10px)] w-[min(420px,calc(100vw-40px))] overflow-hidden rounded-lg border border-white/15 bg-[#0a0a0a]/95 shadow-2xl backdrop-blur-xl"
                         >
                           {isReferenceLoading ? (
                             <p className="px-4 py-4 text-xs tracking-wide text-white/50">Localizando imóvel…</p>
@@ -454,22 +454,25 @@ export default function Home() {
                                 setIsReferenceSearchOpen(false);
                                 setLocation(`/imoveis/${referenceMatch.property_code}`);
                               }}
-                              className="group flex w-full items-center gap-3 p-2 text-left"
+                              className="group flex w-full items-center gap-3 p-3 text-left sm:gap-4"
                             >
                               <img
                                 src={referenceMatch.cover_image ?? heroImages.dark}
                                 alt=""
-                                className="h-16 w-20 shrink-0 rounded-md object-cover"
+                                className="h-28 w-28 shrink-0 rounded-md object-cover sm:h-32 sm:w-36"
                               />
                               <span className="min-w-0 flex-1">
                                 <span className="block text-[9px] uppercase tracking-[0.2em] text-white/45">
                                   {referenceMatch.property_code}
                                 </span>
-                                <span className="mt-1 block truncate text-xs font-light text-white">
+                                <span className="mt-1.5 line-clamp-2 text-sm font-light leading-snug text-white">
                                   {referenceMatch.title ?? referenceMatch.property_type}
                                 </span>
-                                <span className="mt-1 block truncate text-[10px] text-white/50">
-                                  {referenceMatch.location} · {formatPrice(referenceMatch.price)}
+                                <span className="mt-2 line-clamp-2 text-xs leading-relaxed text-white/50">
+                                  {referenceMatch.location}
+                                </span>
+                                <span className="mt-2 block text-sm font-light text-white/85">
+                                  {formatPrice(referenceMatch.price)}
                                 </span>
                               </span>
                               <ArrowRight size={14} className="mr-2 text-white/45 transition-transform group-hover:translate-x-1" />
