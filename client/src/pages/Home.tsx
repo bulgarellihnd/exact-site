@@ -409,15 +409,18 @@ export default function Home() {
                       <input
                         autoFocus
                         type="text"
-                        inputMode="numeric"
+                        inputMode="text"
+                        autoCapitalize="characters"
+                        autoCorrect="off"
+                        spellCheck={false}
                         placeholder="Código do imóvel"
                         value={searchCode}
                         maxLength={6}
                         onChange={(event) => {
                           const typed = event.target.value.toUpperCase().replace(/\s/g, "");
-                          const hasPrefix = typed.startsWith("EX");
-                          const digits = typed.replace(/^EX/, "").replace(/\D/g, "").slice(0, 4);
-                          setSearchCode(hasPrefix && digits ? `EX${digits}` : digits);
+                          if (/^(?:E|EX\d{0,4}|\d{0,4})$/.test(typed)) {
+                            setSearchCode(typed);
+                          }
                         }}
                         onKeyDown={handleKeyPress}
                         aria-label="Codigo de referencia do imovel"
