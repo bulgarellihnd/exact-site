@@ -16,6 +16,7 @@ import { AnimatePresence, motion, type Variants } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
+import { useTheme } from "@/contexts/ThemeContext";
 import { supabase } from "@/lib/supabase";
 import { propertyCardTitle, propertyNeighborhood, propertyTypeLabel } from "@/lib/propertyDisplay";
 
@@ -75,12 +76,7 @@ function formatPrice(price: number | null) {
 }
 
 export default function Home() {
-  const [theme, setTheme] = useState<"light" | "dark">(() => {
-    if (typeof window === "undefined") return "dark";
-    const savedTheme = window.localStorage.getItem("exact-theme-v2");
-    if (savedTheme === "light" || savedTheme === "dark") return savedTheme;
-    return "dark";
-  });
+  const { theme, toggleTheme } = useTheme();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [searchCode, setSearchCode] = useState("");
   const [isSearching, setIsSearching] = useState(false);
@@ -129,9 +125,6 @@ export default function Home() {
     }
   }
 
-  useEffect(() => {
-    window.localStorage.setItem("exact-theme-v2", theme);
-  }, [theme]);
 
   useEffect(() => {
     if (!isReferenceSearchOpen) return;
@@ -507,7 +500,7 @@ export default function Home() {
                       type="button"
                       aria-label={theme === "dark" ? "Ativar tema claro" : "Ativar tema escuro"}
                       title={theme === "dark" ? "Tema claro" : "Tema escuro"}
-                      onClick={() => setTheme((current) => (current === "dark" ? "light" : "dark"))}
+                      onClick={toggleTheme}
                       className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/25 text-white transition-colors hover:border-white/55 hover:bg-white/10"
                       whileHover={{ y: -1 }}
                       whileTap={{ scale: 0.96 }}

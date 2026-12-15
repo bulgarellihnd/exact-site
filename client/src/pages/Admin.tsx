@@ -1,3 +1,4 @@
+import ThemeToggle from "@/components/ThemeToggle";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import PropertyForm from "./admin/PropertyForm";
@@ -40,7 +41,7 @@ type UploadedPropertyImage = {
   is_cover: boolean;
 };
 
-export default function Admin() {
+function AdminContent() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
@@ -1321,3 +1322,7 @@ export default function Admin() {
 }
 
 
+
+export default function Admin() {
+  return <><div className="fixed right-5 top-4 z-[80]"><ThemeToggle /></div><AdminContent /></>;
+}

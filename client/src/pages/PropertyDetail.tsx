@@ -1,3 +1,4 @@
+import ThemeToggle from "@/components/ThemeToggle";
 import { useEffect, useRef, useState } from "react";
 import { useRoute } from "wouter";
 import {
@@ -464,7 +465,7 @@ export default function PropertyDetail() {
 
           <a
             href="/"
-            className="absolute right-6 top-6 z-50 px-3 py-2 text-sm tracking-[0.28em] text-white transition-opacity duration-300 hover:opacity-90 md:right-10 md:top-8"
+            className="absolute right-20 top-6 z-50 px-3 py-2 text-sm tracking-[0.28em] text-white transition-opacity duration-300 hover:opacity-90 md:right-24 md:top-8"
             style={{
               filter: "drop-shadow(0 1px 3px rgba(0,0,0,0.35))",
               textShadow: "0 1px 2px rgba(0,0,0,0.28), 0 0 6px rgba(255,255,255,0.10)",
@@ -472,6 +473,8 @@ export default function PropertyDetail() {
           >
             EXACT
           </a>
+
+          <ThemeToggle onImage className="absolute right-5 top-6 z-50 md:right-10 md:top-8" />
 
           {gallery.length > 1 && (
             <>
@@ -759,7 +762,7 @@ export default function PropertyDetail() {
             href={getWhatsAppUrl(getVisitMessage())}
             target="_blank"
             rel="noreferrer"
-            className="block w-full bg-[#F2F2F2] py-4 text-center text-xs tracking-[0.18em] text-black transition hover:bg-white"
+            className="block w-full bg-foreground py-4 text-center text-xs tracking-[0.18em] text-background transition hover:opacity-85"
           >
             AGENDAR UMA VISITA
           </a>
