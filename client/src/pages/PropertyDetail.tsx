@@ -1,4 +1,4 @@
-import ThemeToggle from "@/components/ThemeToggle";
+import Header from "@/components/Header";
 import { useEffect, useRef, useState } from "react";
 import { useRoute } from "wouter";
 import {
@@ -407,10 +407,11 @@ export default function PropertyDetail() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <Header activePage="imoveis" overlay contactHref={getWhatsAppUrl(getVisitMessage())} />
       <section className="w-full bg-background">
         <div className="relative h-screen w-full overflow-hidden bg-black">
           {property.is_published === false && (
-            <div className="absolute left-1/2 top-6 z-[60] -translate-x-1/2 rounded-sm border border-white/20 bg-black/70 px-4 py-2 text-[10px] uppercase tracking-[0.2em] text-white backdrop-blur-md">
+            <div className="absolute left-1/2 top-24 z-[60] -translate-x-1/2 rounded-sm border border-white/20 bg-black/70 px-4 py-2 text-[10px] uppercase tracking-[0.2em] text-white backdrop-blur-md">
               Pré-visualização · imóvel oculto
             </div>
           )}
@@ -457,24 +458,11 @@ export default function PropertyDetail() {
           <button
             type="button"
             onClick={handleBack}
-            className="absolute left-6 top-6 z-50 flex items-center gap-2 px-3 py-2 text-sm font-light text-white transition-colors hover:text-white md:left-10 md:top-8"
+            className="absolute left-6 top-24 z-40 flex items-center gap-2 px-3 py-2 text-sm font-light text-white transition-colors hover:text-white md:left-10 md:top-24"
           >
             <ChevronLeft size={18} />
             Voltar
           </button>
-
-          <a
-            href="/"
-            className="absolute right-20 top-6 z-50 px-3 py-2 text-sm tracking-[0.28em] text-white transition-opacity duration-300 hover:opacity-90 md:right-24 md:top-8"
-            style={{
-              filter: "drop-shadow(0 1px 3px rgba(0,0,0,0.35))",
-              textShadow: "0 1px 2px rgba(0,0,0,0.28), 0 0 6px rgba(255,255,255,0.10)",
-            }}
-          >
-            EXACT
-          </a>
-
-          <ThemeToggle onImage className="absolute right-5 top-6 z-50 md:right-10 md:top-8" />
 
           {gallery.length > 1 && (
             <>

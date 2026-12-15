@@ -1,4 +1,4 @@
-import ThemeToggle from "@/components/ThemeToggle";
+import Header from "@/components/Header";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import PropertyForm from "./admin/PropertyForm";
@@ -1324,5 +1324,5 @@ function AdminContent() {
 
 
 export default function Admin() {
-  return <><div className="fixed right-5 top-4 z-[80]"><ThemeToggle /></div><AdminContent /></>;
+  return <div className="pt-20"><Header /><AdminContent /></div>;
 }

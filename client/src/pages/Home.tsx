@@ -1,21 +1,15 @@
+import Header from "@/components/Header";
 import {
   ArrowRight,
   Mail,
   MapPinIcon,
   Phone,
-  Search,
-  Moon,
-  Sun,
-  Menu,
-  X,
   Bed,
   Car,
   Ruler,
 } from "lucide-react";
 import { AnimatePresence, motion, type Variants } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { useLocation } from "wouter";
-import { toast } from "sonner";
 import { useTheme } from "@/contexts/ThemeContext";
 import { supabase } from "@/lib/supabase";
 import { propertyCardTitle, propertyNeighborhood, propertyTypeLabel } from "@/lib/propertyDisplay";
@@ -27,12 +21,6 @@ const heroImages = {
   light: "/images/exact-ecoville-day-v3.png",
   dark: "/images/exact-ecoville-night-v3.png",
 } as const;
-
-function canonicalPropertyCode(value: string) {
-  const digits = value.toUpperCase().replace(/^EX/, "").replace(/\D/g, "");
-  if (!digits || digits.length > 4) return null;
-  return `EX${digits.padStart(4, "0")}`;
-}
 
 function shuffled<T>(items: T[]) {
   const result = [...items];
@@ -76,21 +64,13 @@ function formatPrice(price: number | null) {
 }
 
 export default function Home() {
-  const { theme, toggleTheme } = useTheme();
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [searchCode, setSearchCode] = useState("");
-  const [isSearching, setIsSearching] = useState(false);
-  const [isReferenceSearchOpen, setIsReferenceSearchOpen] = useState(false);
-  const [referenceMatch, setReferenceMatch] = useState<HighlightProperty | null>(null);
-  const [isReferenceLoading, setIsReferenceLoading] = useState(false);
+  const { theme } = useTheme();
   const [canScrollSelectionBack, setCanScrollSelectionBack] = useState(false);
   const [highlights, setHighlights] = useState<HighlightProperty[]>([]);
   const [rentalImages, setRentalImages] = useState<string[]>([]);
   const [acquisitionImages, setAcquisitionImages] = useState<string[]>([]);
   const [rentalImageIndex, setRentalImageIndex] = useState(0);
   const [acquisitionImageIndex, setAcquisitionImageIndex] = useState(0);
-  const [, setLocation] = useLocation();
-  const referenceSearchRef = useRef<HTMLDivElement>(null);
   const selectionDrag = useRef({ active: false, moved: false, startX: 0, scrollLeft: 0 });
 
   function startSelectionDrag(event: React.PointerEvent<HTMLDivElement>) {
@@ -125,58 +105,6 @@ export default function Home() {
     }
   }
 
-
-  useEffect(() => {
-    if (!isReferenceSearchOpen) return;
-
-    const closeSearch = (event: PointerEvent) => {
-      if (!referenceSearchRef.current?.contains(event.target as Node)) {
-        setIsReferenceSearchOpen(false);
-        setSearchCode("");
-        setReferenceMatch(null);
-      }
-    };
-
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setIsReferenceSearchOpen(false);
-        setSearchCode("");
-        setReferenceMatch(null);
-      }
-    };
-
-    document.addEventListener("pointerdown", closeSearch);
-    document.addEventListener("keydown", closeOnEscape);
-    return () => {
-      document.removeEventListener("pointerdown", closeSearch);
-      document.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [isReferenceSearchOpen]);
-
-  useEffect(() => {
-    const code = canonicalPropertyCode(searchCode.trim());
-    setReferenceMatch(null);
-
-    if (!isReferenceSearchOpen || !code) {
-      setIsReferenceLoading(false);
-      return;
-    }
-
-    const timeout = window.setTimeout(async () => {
-      setIsReferenceLoading(true);
-      const { data } = await supabase
-        .from("properties")
-        .select("id, property_code, title, property_type, operation, price, location, cover_image, bedrooms, parking_spots, area")
-        .eq("property_code", code)
-        .eq("is_published", true)
-        .maybeSingle();
-
-      setReferenceMatch((data ?? null) as HighlightProperty | null);
-      setIsReferenceLoading(false);
-    }, 220);
-
-    return () => window.clearTimeout(timeout);
-  }, [searchCode, isReferenceSearchOpen]);
 
   const itemVariants: Variants = {
     hidden: { opacity: 0, y: 14 },
@@ -288,252 +216,13 @@ export default function Home() {
     return () => window.clearInterval(interval);
   }, [acquisitionImages]);
 
-  async function handleSearch() {
-    const code = canonicalPropertyCode(searchCode.trim());
-
-    if (!code) {
-      toast.error("Digite um código para buscar");
-      return;
-    }
-
-    setIsSearching(true);
-
-    const { data, error } = await supabase
-      .from("properties")
-      .select("property_code")
-      .eq("property_code", code)
-      .eq("is_published", true)
-      .maybeSingle();
-
-    setIsSearching(false);
-
-    if (error || !data?.property_code) {
-      toast.error(`Imóvel com código "${code}" não encontrado`);
-      return;
-    }
-
-    setSearchCode("");
-    setIsReferenceSearchOpen(false);
-    setLocation(`/imoveis/${data.property_code}`);
-  }
-
-  function handleKeyPress(event: React.KeyboardEvent<HTMLInputElement>) {
-    if (event.key === "Enter") {
-      handleSearch();
-    }
-  }
-
   return (
     <div
       className={`min-h-screen bg-background text-foreground transition-colors duration-700 ${
         theme === "light" ? "home-light" : "home-dark"
       }`}
     >
-      <nav className="fixed top-0 z-50 w-full border-b border-white/10 bg-black/20 backdrop-blur-md">
-        <div className="relative flex w-full items-center justify-between px-5 py-4 md:px-6">
-          <motion.button
-            type="button"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6 }}
-            className={isReferenceSearchOpen ? "invisible text-white md:visible" : "text-white"}
-            style={exactLogoStyle}
-            onClick={() => setLocation("/")}
-          >
-            EXACT
-          </motion.button>
-
-          <div className="flex items-center gap-4 md:gap-10">
-            <a
-              href="/imoveis"
-              className="hidden text-xs font-light tracking-wide text-white/88 transition-colors duration-300 hover:text-white md:inline"
-            >
-              Imóveis
-            </a>
-            <a
-              href="/sobre"
-              className="hidden text-xs font-light tracking-wide text-white/88 transition-colors duration-300 hover:text-white md:inline"
-            >
-              Sobre
-            </a>
-            <a
-              href="/contato"
-              className="hidden text-xs font-light tracking-wide text-white/88 transition-colors duration-300 hover:text-white md:inline"
-            >
-              Contato
-            </a>
-            <motion.a
-              href={whatsappLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              animate={{ marginRight: isReferenceSearchOpen ? 292 : 88 }}
-              transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-              className="hidden rounded-sm border border-white/25 px-4 py-2 text-xs font-light tracking-wide text-white/95 transition-colors duration-300 hover:border-white/50 hover:text-white md:inline-flex"
-              whileHover={{ y: -1 }}
-              whileTap={{ scale: 0.99 }}
-            >
-              Atendimento Direto
-            </motion.a>
-            <div ref={referenceSearchRef} className="absolute right-5 top-3.5 md:right-6">
-              <AnimatePresence mode="wait" initial={false}>
-                {isReferenceSearchOpen ? (
-                  <motion.div
-                    key="reference-field"
-                    initial={{ opacity: 0, width: 40, scaleX: 0.72, filter: "blur(3px)" }}
-                    animate={{ opacity: 1, width: 292, scaleX: 1, filter: "blur(0px)" }}
-                    exit={{ opacity: 0, width: 40, scaleX: 0.72, filter: "blur(3px)" }}
-                    transition={{ duration: 0.46, ease: [0.16, 1, 0.3, 1] }}
-                    className="relative max-w-[calc(100vw-40px)] origin-right"
-                  >
-                    <div className="flex h-10 items-center gap-1 rounded-full border border-white/30 bg-gradient-to-r from-black/55 to-black/25 px-1.5 shadow-[0_12px_40px_rgba(0,0,0,0.28)] backdrop-blur-xl">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsReferenceSearchOpen(false);
-                          setSearchCode("");
-                          setReferenceMatch(null);
-                        }}
-                        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white/65 transition-colors hover:bg-white/10 hover:text-white"
-                        aria-label="Fechar busca"
-                        title="Fechar busca"
-                      >
-                        <Search size={14} />
-                      </button>
-                      <input
-                        autoFocus
-                        type="text"
-                        inputMode="text"
-                        autoCapitalize="characters"
-                        autoCorrect="off"
-                        spellCheck={false}
-                        placeholder="Código do imóvel"
-                        value={searchCode}
-                        maxLength={6}
-                        onChange={(event) => {
-                          const typed = event.target.value.toUpperCase().replace(/\s/g, "");
-                          if (/^(?:E|EX\d{0,4}|\d{0,4})$/.test(typed)) {
-                            setSearchCode(typed);
-                          }
-                        }}
-                        onKeyDown={handleKeyPress}
-                        aria-label="Codigo de referencia do imovel"
-                        className="min-w-0 flex-1 bg-transparent px-2 text-base uppercase tracking-[0.12em] md:text-xs text-white outline-none placeholder:text-white/40"
-                      />
-                      <button
-                        type="button"
-                        onClick={handleSearch}
-                        disabled={isSearching}
-                        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-black transition-opacity hover:opacity-85 disabled:opacity-50"
-                        aria-label="Confirmar busca"
-                      >
-                        <ArrowRight size={13} />
-                      </button>
-                    </div>
-
-                    <AnimatePresence>
-                      {(Boolean(canonicalPropertyCode(searchCode)) || isReferenceLoading) && (
-                        <motion.div
-                          initial={{ opacity: 0, y: -5 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -5 }}
-                          className="absolute right-0 top-[calc(100%+10px)] w-[min(420px,calc(100vw-40px))] overflow-hidden rounded-lg border border-white/15 bg-[#0a0a0a]/95 shadow-2xl backdrop-blur-xl"
-                        >
-                          {isReferenceLoading ? (
-                            <p className="px-4 py-4 text-xs tracking-wide text-white/50">Localizando imóvel…</p>
-                          ) : referenceMatch ? (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setIsReferenceSearchOpen(false);
-                                setLocation(`/imoveis/${referenceMatch.property_code}`);
-                              }}
-                              className="group flex w-full items-center gap-3 p-3 text-left sm:gap-4"
-                            >
-                              <img
-                                src={referenceMatch.cover_image ?? heroImages.dark}
-                                alt=""
-                                className="h-28 w-28 shrink-0 rounded-md object-cover sm:h-32 sm:w-36"
-                              />
-                              <span className="min-w-0 flex-1">
-                                <span className="block text-[9px] uppercase tracking-[0.2em] text-white/45">
-                                  {referenceMatch.property_code}
-                                </span>
-                                <span className="mt-1.5 line-clamp-2 text-sm font-light leading-snug text-white">
-                                  {referenceMatch.title ?? referenceMatch.property_type}
-                                </span>
-                                <span className="mt-2 line-clamp-2 text-xs leading-relaxed text-white/50">
-                                  {referenceMatch.location}
-                                </span>
-                                <span className="mt-2 block text-sm font-light text-white/85">
-                                  {formatPrice(referenceMatch.price)}
-                                </span>
-                              </span>
-                              <ArrowRight size={14} className="mr-2 text-white/45 transition-transform group-hover:translate-x-1" />
-                            </button>
-                          ) : (
-                            <p className="px-4 py-4 text-xs tracking-wide text-white/50">Referência não encontrada.</p>
-                          )}
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key="header-actions"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    className="flex items-center gap-2"
-                  >
-                    <motion.button
-                      type="button"
-                      aria-label="Buscar imóvel por referência"
-                      title="Buscar por referência"
-                      onClick={() => { setIsMobileMenuOpen(false); setIsReferenceSearchOpen(true); }}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:border-white/50 hover:bg-white/10"
-                      whileHover={{ y: -1 }}
-                      whileTap={{ scale: 0.96 }}
-                    >
-                      <Search size={15} />
-                    </motion.button>
-                    <motion.button
-                      type="button"
-                      aria-label={theme === "dark" ? "Ativar tema claro" : "Ativar tema escuro"}
-                      title={theme === "dark" ? "Tema claro" : "Tema escuro"}
-                      onClick={toggleTheme}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/25 text-white transition-colors hover:border-white/55 hover:bg-white/10"
-                      whileHover={{ y: -1 }}
-                      whileTap={{ scale: 0.96 }}
-                    >
-                      {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
-                    </motion.button>
-                    <button
-                      type="button"
-                      aria-label={isMobileMenuOpen ? "Fechar menu" : "Abrir menu"}
-                      aria-expanded={isMobileMenuOpen}
-                      aria-controls="mobile-home-menu"
-                      onClick={() => setIsMobileMenuOpen((open) => !open)}
-                      className="inline-flex h-11 w-11 items-center justify-center text-white md:hidden"
-                    >
-                      {isMobileMenuOpen ? <X size={21} /> : <Menu size={21} />}
-                    </button>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          </div>
-        </div>
-        {isMobileMenuOpen && (
-          <div id="mobile-home-menu" className="border-t border-white/10 bg-black/95 px-5 py-5 md:hidden">
-            <div className="flex flex-col gap-1">
-              {[["/imoveis", "Imóveis"], ["/sobre", "Sobre"], ["/contato", "Contato"]].map(([href, label]) => (
-                <a key={href} href={href} onClick={() => setIsMobileMenuOpen(false)} className="py-3 text-sm text-white/90">{label}</a>
-              ))}
-              <a href={whatsappLink} target="_blank" rel="noopener noreferrer" className="mt-3 rounded-sm border border-white/25 px-4 py-3 text-center text-sm text-white">Atendimento Direto</a>
-            </div>
-          </div>
-        )}
-      </nav>
+      <Header overlay />
 
       <section className="relative flex min-h-[100svh] items-center justify-center overflow-hidden md:min-h-screen">
         <AnimatePresence mode="sync" initial={false}>
@@ -606,54 +295,6 @@ export default function Home() {
           </motion.div>
         </motion.div>
       </section>
-
-      <section className="hidden" aria-hidden="true">
-        <div className="container mx-auto px-6">
-          <motion.div
-            className="mx-auto max-w-3xl"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-            variants={{ visible: { transition: { staggerChildren: 0.1 } } }}
-          >
-            <motion.div variants={itemVariants} className="mb-8 text-center">
-              <h2 className="text-2xl font-extralight tracking-tight md:text-3xl">
-                Encontre um imóvel pelo código
-              </h2>
-            </motion.div>
-
-            <motion.div variants={itemVariants} className="flex gap-3">
-              <div className="relative flex-1">
-                <input
-                  type="text"
-                  placeholder="Ex.: EX0011"
-                  value={searchCode}
-                  onChange={(event) => setSearchCode(event.target.value)}
-                  onKeyDown={handleKeyPress}
-                  aria-label="Código de referência do imóvel"
-                  className="w-full rounded-sm border border-border bg-background/50 px-4 py-4 pr-12 text-sm font-light uppercase tracking-[0.08em] text-foreground placeholder:normal-case placeholder:tracking-normal placeholder:text-muted-foreground focus:border-foreground/45 focus:outline-none"
-                />
-                <Search
-                  size={17}
-                  className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground"
-                />
-              </div>
-
-              <motion.button
-                type="button"
-                whileHover={{ y: -1 }}
-                whileTap={{ scale: 0.99 }}
-                onClick={handleSearch}
-                disabled={isSearching}
-                className="min-w-[104px] rounded-sm bg-foreground px-5 py-4 text-xs font-normal tracking-wide text-background transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50 sm:min-w-[120px] sm:px-6"
-              >
-                {isSearching ? "Buscando..." : "Buscar"}
-              </motion.button>
-            </motion.div>
-          </motion.div>
-        </div>
-      </section>
-
 
       <section className="bg-background pb-20 pt-20 md:pb-28 md:pt-28">
         <div className="container mx-auto px-6">
